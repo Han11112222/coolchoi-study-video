@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>쿨초이 공부방</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="쿨초이 공부방">
+<meta name="theme-color" content="#fff7db">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: #f4f5fa; color: #1f2937; word-break: keep-all;
+  font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 17px; line-height: 1.6; }
+#app { max-width: 520px; margin: 0 auto; min-height: 100vh;
+  padding: calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+header h1 { font-size: 21px; margin: 0; flex: 1; }
+.back { background: #fff; border-radius: 12px; width: 44px; height: 44px; font-size: 22px; box-shadow: 0 2px 8px #0000000f; }
+.card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #fff;
+  border-radius: 20px; padding: 16px; margin-bottom: 12px; box-shadow: 0 3px 12px #00000010; }
+.card .ico { flex: none; width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; font-size: 30px; }
+.card b { display: block; font-size: 19px; } .card small { color: #6b7280; }
+.big { display: block; width: 100%; border-radius: 999px; padding: 14px; font-weight: 800; margin: 10px 0;
+  background: #4f46e5; color: #fff; box-shadow: 0 6px 16px #4f46e54d; }
+.big.light { background: #fff; color: #4f46e5; box-shadow: 0 2px 10px #00000012; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.tabs button { background: #fff; border-radius: 12px; padding: 9px 2px; font-weight: 700; color: #6b7280; font-size: 15px; }
+.tabs button.on { background: #4f46e5; color: #fff; }
+
+.stage { background: linear-gradient(#e0f2fe, #fef9e7); border-radius: 22px; padding: 12px 10px 4px; box-shadow: 0 4px 14px #00000012; }
+.board { background: #fff; border-radius: 16px; height: 34vh; min-height: 220px; max-height: 330px; padding: 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+.board svg { max-width: 100%; max-height: 75%; }
+.board .emoji { font-size: 58px; line-height: 1.35; }
+.board .k { font-size: 23px; font-weight: 800; color: #312e81; margin-top: 6px; line-height: 1.35; }
+.board .s { font-size: 16px; color: #6b7280; }
+.board table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.4; }
+.board td { border: 2px solid #e0e7ff; padding: 4px 7px; animation: pop .5s both; }
+.board td:first-child { background: #eef2ff; font-weight: 800; width: 34%; }
+.cast { display: flex; justify-content: space-between; align-items: flex-end; height: 104px; padding: 0 14px; }
+.who { width: 92px; opacity: .55; transition: .25s; transform-origin: bottom; }
+.who.on { opacity: 1; transform: scale(1.1); }
+.who .mouth { transform-box: fill-box; transform-origin: center; }
+.talk .who.on .mouth { animation: talk .28s infinite alternate; }
+.talk .who.on svg { animation: nod 1.2s infinite ease-in-out; }
+.say { background: #fff; border-radius: 16px; padding: 12px 14px; margin-top: 10px; min-height: 128px; font-size: 18px; border: 2px solid #e0e7ff; }
+.say b { color: #4f46e5; display: block; font-size: 14px; }
+.bar { height: 7px; background: #e5e7eb; border-radius: 9px; margin: 12px 0 8px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: #4f46e5; transition: width .3s; }
+.ctrl { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.ctrl button { background: #fff; border-radius: 50%; width: 56px; height: 56px; font-size: 22px; box-shadow: 0 3px 10px #00000014; }
+.ctrl .play { width: 76px; height: 76px; background: #4f46e5; color: #fff; font-size: 30px; }
+.opts { display: flex; justify-content: center; gap: 8px; margin-top: 10px; font-size: 14px; }
+.opts button { background: #fff; border-radius: 999px; padding: 5px 12px; }
+.opts button.on { background: #eef2ff; color: #4f46e5; font-weight: 800; }
+.note { font-size: 13px; color: #6b7280; text-align: center; margin: 10px 0 0; }
+
+.rv { background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; border-left: 7px solid #818cf8; }
+.rv b { display: block; font-size: 19px; color: #312e81; }
+.q { background: #fff; border-radius: 20px; padding: 16px; font-size: 19px; font-weight: 800; }
+.ch { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid #e5e7eb; border-radius: 16px; padding: 13px 14px; margin-top: 9px; }
+.ch.ok { border-color: #10b981; background: #ecfdf5; font-weight: 800; }
+.ch.no { border-color: #ef4444; background: #fef2f2; }
+.ex { background: #eef2ff; border-radius: 16px; padding: 12px 14px; margin-top: 12px; }
+.center { text-align: center; }
+
+.bounce { animation: bounce 1s infinite ease-in-out; } .float { animation: float 2.4s infinite ease-in-out; }
+.shake { animation: shake .5s infinite linear; } .pop { animation: pop .7s both; } .slide { animation: slide 1s both; }
+@keyframes bounce { 50% { transform: translateY(-12px); } }
+@keyframes float { 50% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.12); } to { transform: scale(1); opacity: 1; } }
+@keyframes slide { from { transform: translateX(-60px); opacity: 0; } }
+@keyframes talk { from { transform: scaleY(.35); } to { transform: scaleY(1.35); } }
+@keyframes nod { 50% { transform: translateY(-4px); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="pictures.js"></script>
+<script src="lessons.js"></script>
+<script>
+const $app = document.getElementById("app");
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("cc-" + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("cc-" + k, JSON.stringify(v)); } catch {} }
+};
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const NAMES = { o: "🦉 부엉쌤", c: "🐣 쿨초이" };
+
+/* ── 캐릭터 (직접 그림) ── */
+const OWL = `<svg viewBox="0 0 100 100"><path d="M18 22 L28 38 M82 22 L72 38" stroke="#7c5a3a" stroke-width="10" stroke-linecap="round"/>
+<ellipse cx="50" cy="60" rx="35" ry="38" fill="#9a7350"/><ellipse cx="50" cy="74" rx="22" ry="22" fill="#f3e2c7"/>
+<circle cx="35" cy="48" r="15" fill="#fff" stroke="#374151" stroke-width="3"/><circle cx="65" cy="48" r="15" fill="#fff" stroke="#374151" stroke-width="3"/>
+<circle cx="36" cy="49" r="6" fill="#111"/><circle cx="64" cy="49" r="6" fill="#111"/><path class="mouth" d="M43 61 L57 61 L50 74 Z" fill="#f59e0b"/></svg>`;
+const CHICK = `<svg viewBox="0 0 100 100"><path d="M50 8 Q46 18 50 24 Q58 16 50 8" fill="#f59e0b"/><circle cx="50" cy="58" r="36" fill="#fde047"/>
+<circle cx="37" cy="50" r="5" fill="#111"/><circle cx="63" cy="50" r="5" fill="#111"/><circle cx="27" cy="63" r="6" fill="#fda4af"/><circle cx="73" cy="63" r="6" fill="#fda4af"/>
+<path class="mouth" d="M41 60 L59 60 L50 73 Z" fill="#f97316"/><path d="M40 94 v5 M60 94 v5" stroke="#f97316" stroke-width="5" stroke-linecap="round"/></svg>`;
+
+/* ── 움직이는 실험 그림 ── */
+const ANIM = {
+  cup: `<svg viewBox="0 0 300 190" width="100%"><rect x="62" y="100" width="176" height="78" fill="#bfdbfe"><animate attributeName="y" dur="4s" repeatCount="indefinite" values="100;100;88;88;100" keyTimes="0;.15;.55;.85;1"/><animate attributeName="height" dur="4s" repeatCount="indefinite" values="78;78;90;90;78" keyTimes="0;.15;.55;.85;1"/></rect>
+<g><rect x="118" y="100" width="64" height="62" fill="#fff"/><animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.3;.55;.85;1"/></g>
+<rect x="134" y="92" width="32" height="9" rx="3" fill="#ef4444"><animate attributeName="y" dur="4s" repeatCount="indefinite" values="92;92;153;153;92" keyTimes="0;.15;.55;.85;1"/></rect>
+<path d="M116 90 V22 H184 V90" fill="none" stroke="#374151" stroke-width="4"><animateTransform attributeName="transform" type="translate" dur="4s" repeatCount="indefinite" values="0 0;0 0;0 72;0 72;0 0" keyTimes="0;.15;.55;.85;1"/></path>
+<path d="M60 60 V180 H240 V60" fill="none" stroke="#374151" stroke-width="4"/></svg>`,
+  tide: `<svg viewBox="0 0 300 180" width="100%"><path d="M0 70 L300 165 V180 H0 Z" fill="#d6b98c"/><text x="40" y="105" font-size="24">🦀</text><text x="110" y="130" font-size="22">🐚</text>
+<rect x="0" y="160" width="300" height="20" fill="#3b82f6" opacity=".55"><animate attributeName="y" dur="6s" repeatCount="indefinite" values="155;80;155"/><animate attributeName="height" dur="6s" repeatCount="indefinite" values="25;100;25"/></rect>
+<text x="150" y="35" font-size="20" text-anchor="middle" fill="#1e3a8a">바닷물이 들어왔다 나갔다</text></svg>`
+};
+function boardHTML(b = {}) {
+  let h = "";
+  if (b.svg) h += PICS[b.svg];
+  if (b.anim) h += ANIM[b.anim];
+  if (b.e) h += `<div class="emoji ${b.a || "pop"}">${b.e}</div>`;
+  if (b.t) h += `<table>${b.t.map((r, i) => `<tr>${r.map(x => `<td style="animation-delay:${i * .35}s">${esc(x)}</td>`).join("")}</tr>`).join("")}</table>`;
+  if (b.k) h += `<div class="k">${esc(b.k)}</div>`;
+  if (b.s) h += `<div class="s">${esc(b.s)}</div>`;
+  return h;
+}
+
+/* ── 음성 ── */
+const synth = window.speechSynthesis;
+let voiceOn = store.get("voice", true), rate = store.get("rate", 0.95), token = 0, timer = 0, lock = null;
+const koVoice = () => synth ? synth.getVoices().find(v => v.lang.replace("_", "-").startsWith("ko")) : null;
+function stopSound() { token++; clearTimeout(timer); if (synth) synth.cancel(); document.body.classList.remove("talk"); }
+function speak(text, who, done) {
+  stopSound();
+  const mine = token;
+  const parts = text.match(/[^.!?]+[.!?'"]*\s*/g) || [text];
+  document.body.classList.add("talk");
+  const finish = () => { if (mine !== token) return; document.body.classList.remove("talk"); clearTimeout(timer); if (done) timer = setTimeout(done, 800); };
+  const ms = t => t.length / 5.2 / rate * 1000;
+  if (!voiceOn || !synth || !window.SpeechSynthesisUtterance) { timer = setTimeout(finish, ms(text) + 700); return; }
+  let i = 0;
+  const next = () => {
+    if (mine !== token) return;
+    if (i >= parts.length) return finish();
+    const part = parts[i++], u = new SpeechSynthesisUtterance(part.replace(/[↔→⇄~]/g, " "));
+    let moved = false;
+    const go = () => { if (moved || mine !== token) return; moved = true; clearTimeout(timer); next(); };
+    u.lang = "ko-KR"; const v = koVoice(); if (v) u.voice = v;
+    u.rate = rate; u.pitch = who === "c" ? 1.45 : 0.95;
+    u.onend = go;
+    u.onerror = () => { if (moved || mine !== token) return; clearTimeout(timer); timer = setTimeout(go, ms(part)); };
+    timer = setTimeout(go, ms(part) * 1.8 + 3000);   // 음성 종료 신호가 없을 때 대비
+    synth.speak(u);
+  };
+  next();
+}
+async function keepAwake(on) {
+  try { if (on && !lock) lock = await navigator.wakeLock.request("screen"); else if (!on && lock) { await lock.release(); lock = null; } } catch { lock = null; }
+}
+
+/* ── 장면 만들기: 수업 + 핵심 복습 ── */
+function scenesOf(part) {
+  const recap = [["o", `자, ${part.title}의 핵심만 한 번 더 복습해요.`, { e: "⭐", a: "bounce", k: "핵심 복습" }]];
+  part.review.forEach((r, i) => recap.push(["o", `${r[0]}. ${r[1].replace(/\//g, ",")}.`, { t: part.review.slice(0, i + 1), k: "⭐ 핵심 복습" }]));
+  return part.scenes.concat(recap);
+}
+
+/* ── 화면 ── */
+let view = { page: "home" }, player = null;
+const go = v => { stopSound(); keepAwake(false); player = null; view = v; history.pushState(v, ""); render(); window.scrollTo(0, 0); };
+window.onpopstate = e => { stopSound(); keepAwake(false); player = null; view = e.state || { page: "home" }; render(); };
+const subj = () => LESSONS.find(s => s.id === view.s);
+const header = (title, back = true) => `<header>${back ? '<button class="back" data-back aria-label="뒤로">‹</button>' : ""}<h1>${title}</h1></header>`;
+
+function render() {
+  if (view.page === "home") return home();
+  if (view.page === "subject") return subjectPage();
+  if (view.tab === "review") return reviewPage();
+  if (view.tab === "quiz") return quizPage();
+  return videoPage();
+}
+function on(sel, fn) { $app.querySelectorAll(sel).forEach(el => el.onclick = () => fn(el)); }
+function bindBack() { on("[data-back]", () => history.back()); }
+
+function home() {
+  $app.innerHTML = header("🐣 쿨초이 공부방", false) + `<p>오늘은 어떤 공부를 해 볼까?</p>` +
+    LESSONS.map(s => {
+      const done = s.parts.filter((p, i) => store.get(`score-${s.id}-${i}`, null) !== null).length;
+      return `<button class="card" data-s="${s.id}"><span class="ico" style="background:${s.color}22">${s.icon}</span>
+        <span><b>${s.name}</b><small>만화 수업 약 10분 · 퀴즈 ${done}/${s.parts.length} 파트 완료</small></span></button>`;
+    }).join("") + `<p class="note">소리가 안 나면 휴대전화 음량과 무음 스위치를 확인해 주세요.</p>`;
+  on("[data-s]", el => go({ page: "subject", s: el.dataset.s }));
+}
+function subjectPage() {
+  const s = subj();
+  $app.innerHTML = header(`${s.icon} ${s.name}`) + `<button class="big" data-all>▶ 전체 만화 수업 이어보기</button>` +
+    s.parts.map((p, i) => {
+      const score = store.get(`score-${s.id}-${i}`, null);
+      return `<button class="card" data-p="${i}"><span class="ico" style="background:${s.color}22">${p.icon}</span>
+        <span><b>${i + 1}. ${p.title}</b><small>수업 → 복습 → 퀴즈${score === null ? "" : ` · ✅ ${score}/${p.quiz.length}`}</small></span></button>`;
+    }).join("");
+  bindBack();
+  on("[data-all]", () => go({ page: "part", s: s.id, p: 0, tab: "video", all: true }));
+  on("[data-p]", el => go({ page: "part", s: s.id, p: +el.dataset.p, tab: "video" }));
+}
+function tabs() {
+  return `<div class="tabs">${[["video", "📺 만화 수업"], ["review", "⭐ 핵심 복습"], ["quiz", "✏️ 함께 퀴즈"]]
+    .map(([k, n]) => `<button data-tab="${k}" class="${view.tab === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
+}
+function bindTabs() {
+  on("[data-tab]", el => { stopSound(); keepAwake(false); view = { ...view, tab: el.dataset.tab, all: false }; history.replaceState(view, ""); render(); });
+}
+
+function videoPage() {
+  const s = subj(), part = s.parts[view.p];
+  player = { list: scenesOf(part), i: 0, playing: false };
+  $app.innerHTML = header(`${s.icon} ${view.p + 1}. ${part.title}`) + tabs() +
+    `<div class="stage"><div class="board" id="board"></div>
+      <div class="cast"><div class="who" id="o">${OWL}</div><div class="who" id="c">${CHICK}</div></div></div>
+    <div class="say" id="say"></div><div class="bar"><i id="bar"></i></div>
+    <div class="ctrl"><button id="prev" aria-label="이전">⏮</button><button id="play" class="play" aria-label="재생">▶</button><button id="next" aria-label="다음">⏭</button></div>
+    <div class="opts"><button id="voice"></button>${[[0.8, "느리게"], [0.95, "보통"], [1.15, "빠르게"]]
+      .map(([r, n]) => `<button data-rate="${r}">${n}</button>`).join("")}</div>
+    <p class="note" id="vnote"></p>`;
+  bindBack(); bindTabs();
+  const $ = id => document.getElementById(id);
+  $("play").onclick = () => { player.playing = !player.playing; player.playing ? playScene() : (stopSound(), keepAwake(false), paint()); };
+  $("prev").onclick = () => move(-1);
+  $("next").onclick = () => move(1);
+  $("voice").onclick = () => { voiceOn = !voiceOn; store.set("voice", voiceOn); opts(); if (player.playing) playScene(); };
+  on("[data-rate]", el => { rate = +el.dataset.rate; store.set("rate", rate); opts(); if (player.playing) playScene(); });
+  function opts() {
+    $("voice").textContent = voiceOn ? "🔊 음성 켬" : "🔇 음성 끔";
+    $("voice").className = voiceOn ? "on" : "";
+    $app.querySelectorAll("[data-rate]").forEach(b => b.className = +b.dataset.rate === rate ? "on" : "");
+    $("vnote").textContent = voiceOn && synth && synth.getVoices().length && !koVoice() ? "이 기기에서 한국어 음성을 찾지 못했어요. 자막을 읽어 주세요." : "";
+  }
+  opts(); paint();
+  if (view.all && view.autoplay) { player.playing = true; playScene(); }
+}
+function paint() {
+  const [who, text, board] = player.list[player.i];
+  document.getElementById("board").innerHTML = boardHTML(board);
+  document.getElementById("say").innerHTML = `<b>${NAMES[who]}</b>${esc(text)}`;
+  document.getElementById("o").classList.toggle("on", who === "o");
+  document.getElementById("c").classList.toggle("on", who === "c");
+  document.getElementById("bar").style.width = `${(player.i + 1) / player.list.length * 100}%`;
+  document.getElementById("play").textContent = player.playing ? "⏸" : "▶";
+}
+function playScene() {
+  keepAwake(true); paint();
+  const [who, text] = player.list[player.i];
+  speak(text, who, () => {
+    if (!player || !player.playing) return;
+    if (player.i < player.list.length - 1) { player.i++; playScene(); return; }
+    const s = subj();
+    if (view.all && view.p < s.parts.length - 1) {
+      view = { ...view, p: view.p + 1, autoplay: true }; history.replaceState(view, ""); render(); return;
+    }
+    player.playing = false; keepAwake(false); paint();
+    document.getElementById("say").innerHTML = `<b>${NAMES.o}</b>수업 끝! 이제 퀴즈를 함께 풀어 볼까요?<button class="big" id="toQuiz">✏️ 함께 퀴즈 풀기</button>`;
+    document.getElementById("toQuiz").onclick = () => { view = { ...view, tab: "quiz", all: false }; history.replaceState(view, ""); render(); };
+  });
+}
+function move(d) {
+  stopSound();
+  player.i = Math.max(0, Math.min(player.list.length - 1, player.i + d));
+  player.playing ? playScene() : paint();
+}
+
+function reviewPage() {
+  const s = subj(), part = s.parts[view.p];
+  $app.innerHTML = header(`${s.icon} ${view.p + 1}. ${part.title}`) + tabs() +
+    part.review.map(r => `<div class="rv"><b>${esc(r[0])}</b>${esc(r[1])}</div>`).join("") +
+    `<button class="big light" data-read>🔊 읽어 주기</button><button class="big" data-q>✏️ 함께 퀴즈 풀기</button>`;
+  bindBack(); bindTabs();
+  on("[data-read]", () => speak(part.review.map(r => `${r[0]}. ${r[1].replace(/\//g, ",")}.`).join(" "), "o"));
+  on("[data-q]", () => { stopSound(); view = { ...view, tab: "quiz" }; history.replaceState(view, ""); render(); });
+}
+
+function quizPage() {
+  const s = subj(), part = s.parts[view.p];
+  let n = 0, score = 0;
+  const show = () => {
+    stopSound();
+    const head = header(`${s.icon} ${view.p + 1}. ${part.title}`) + tabs();
+    if (n >= part.quiz.length) {
+      store.set(`score-${s.id}-${view.p}`, score);
+      const nextPart = view.p < s.parts.length - 1;
+      $app.innerHTML = head + `<div class="q center">${score === part.quiz.length ? "🎉" : "👏"}<br>${part.quiz.length}문제 중 ${score}문제 정답!</div>
+        <button class="big light" data-again>🔄 다시 풀기</button><button class="big" data-nx>${nextPart ? "다음 파트 수업 ▶" : "과목 처음으로"}</button>`;
+      bindBack(); bindTabs();
+      on("[data-again]", () => { n = 0; score = 0; show(); });
+      on("[data-nx]", () => {
+        if (!nextPart) return history.back();
+        view = { page: "part", s: s.id, p: view.p + 1, tab: "video" }; history.replaceState(view, ""); render();
+      });
+      return;
+    }
+    const [q, choices, answer, why] = part.quiz[n];
+    const order = choices.map((_, i) => i).sort(() => Math.random() - .5);
+    $app.innerHTML = head + `<p class="center">문제 ${n + 1} / ${part.quiz.length}</p><div class="q">${esc(q)}</div>
+      ${order.map((i, k) => `<button class="ch" data-i="${i}">${"①②③④"[k]} ${esc(choices[i])}</button>`).join("")}
+      <div id="after"></div><button class="big light" data-read>🔊 문제 읽어 주기</button>`;
+    bindBack(); bindTabs();
+    on("[data-read]", () => speak(`${q} ${order.map((i, k) => `${k + 1}번, ${choices[i]}.`).join(" ")}`, "o"));
+    let answered = false;
+    on("[data-i]", el => {
+      if (answered) return;
+      answered = true;
+      const right = +el.dataset.i === answer;
+      if (right) score++; else el.classList.add("no");
+      $app.querySelector(`[data-i="${answer}"]`).classList.add("ok");
+      $app.querySelector("[data-read]").remove();
+      const msg = right ? "딩동댕, 정답이에요!" : `아쉬워요. 정답은 '${choices[answer]}'예요.`;
+      document.getElementById("after").innerHTML = `<div class="ex"><b>🦉 ${esc(msg)}</b><br>${esc(why)}</div>
+        <button class="big" id="nq">${n + 1 < part.quiz.length ? "다음 문제 ▶" : "결과 보기"}</button>`;
+      document.getElementById("nq").onclick = () => { n++; show(); };
+      speak(`${msg} ${why}`, "o");
+      document.getElementById("after").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  };
+  show();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { stopSound(); if (player) { player.playing = false; paint(); } lock = null; }
+});
+history.replaceState(view, "");
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
